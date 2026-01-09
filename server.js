@@ -17,6 +17,7 @@ const deliveryLogin = process.env.DELIVERY_LOGIN || '';
 const deliveryPassword = process.env.DELIVERY_PASSWORD || '';
 const deliveryDb = process.env.DELIVERY_DB || '';
 const deliveryOrderTypeId = process.env.DELIVERY_ORDER_TYPE_ID || '1';
+const deliveryDefaultArea = process.env.DELIVERY_DEFAULT_AREA || 'مناطق المركز ( מרכז )';
 
 app.use(morgan('combined'));
 app.use(
@@ -166,7 +167,14 @@ function buildDeliveryOrderPayload(body = {}) {
     db: deliveryDb,
     customer_address: firstDefined(body.customer_address, shipping.address, shipping.full_address, customer.address, body.address),
     customer_mobile: normalizePhone(firstDefined(body.customer_mobile, shipping.phone, customer.phone, body.phone)),
-    customer_area: firstDefined(body.customer_area, shipping.area, customer.area),
+    customer_area: firstDefined(
+      body.customer_area,
+      shipping.area,
+      customer.area,
+      delivery.default_integration_area,
+      body.default_integration_area,
+      deliveryDefaultArea
+    ),
     customer_name: firstDefined(body.customer_name, shipping.name, customer.name, body.name),
     reference_id: transactionId,
     cost,
